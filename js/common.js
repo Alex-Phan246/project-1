@@ -61,19 +61,19 @@ const generateUniqueId = () => {
 const processSignup = (data) => {
     let users = JSON.parse(localStorage.getItem('users')) || [];
     if (!data.name || !data.email || !data.password) {
-        processData({ alert: 'Vui lòng điền đầy đủ thông tin!' });
+        processData({ alert: 'Please fill all the fields!' });
         return;
     }
 
     const existingUser = users.find(user => user.email === data.email);
     if (existingUser) {
-        processData({ alert: 'Email đã được sử dụng!' });
+        processData({ alert: 'Email already exists!' });
         return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(data.email)) {
-        processData({ alert: 'Email không hợp lệ!' });
+        processData({ alert: 'Invalid email format!' });
         return;
     }
 
@@ -108,7 +108,7 @@ const processLogin = (data) => {
         sessionStorage.setItem('user', JSON.stringify(userSession));
         processData({ user: userSession }); 
     } else {
-        processData({ alert: 'Email hoặc mật khẩu không đúng!' });
+        processData({ alert: 'Invalid email or password!' });
     }
 };
 
@@ -126,7 +126,7 @@ const processSellerApplication = (data) => {
         localStorage.setItem('users', JSON.stringify(users));
         processData({ sellerUpdate: true });
     } else {
-        processData({ alert: 'Không tìm thấy người dùng để cập nhật trạng thái người bán.' });
+        processData({ alert: 'User not found to update seller status.' });
     }
 };
 
@@ -165,6 +165,6 @@ const processDeleteProduct = (data) => {
         localStorage.setItem('products', JSON.stringify(products));
         processData({ productDeleted: true });
     } else {
-        processData({ alert: 'Không tìm thấy sản phẩm để xóa.' });
+        processData({ alert: 'Product not found for deletion.' });
     }
 };

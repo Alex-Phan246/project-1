@@ -18,7 +18,7 @@ applyBtn.addEventListener('click', () => {
     let number = document.querySelector('#number').value;
 
     if (!businessName.length || !address.length || !about.length || number.length < 10 || isNaN(Number(number))) {
-        showFormError('Một số thông tin không chính xác. Vui lòng kiểm tra lại.');
+        showFormError('Some information is incorrect. Please check again.');
     } else {
         
         loader.style.display = 'block';
