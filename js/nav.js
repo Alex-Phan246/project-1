@@ -11,7 +11,7 @@ const createNavbar = () => {
   let navbar = document.querySelector(".navbar");
   const user = JSON.parse(sessionStorage.getItem('user') || 'null');
 
-  navbar.innerHTML = `
+  const navbarHTML = `
     <ul class="links-container">
         <li class="link-item"><a href="/pages/index.html" class="link active">Home</a></li>
         <li class="link-item"><a href="/pages/product.html" class="link">Products</a></li>
@@ -50,7 +50,7 @@ userIcon.addEventListener("click", () =>
 
 let text = userPopupIcon.querySelector("p");
 let actionBtn = userPopupIcon.querySelector("a");
-let user = JSON.parse(sessionStorage.user || null);
+let user = JSON.parse(sessionStorage.getItem('user') || 'null');
 
 if (user != null) {
   text.innerHTML = `Hi, ${user.name}`;
