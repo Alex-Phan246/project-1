@@ -1,4 +1,4 @@
-import { getProducts, createProductCards } from "/js/home.js";
+import { getProducts, createProductCards } from "./home.js";
 
 let ratingStarInput = [];
 let productNameEle = null;
@@ -30,9 +30,9 @@ const initRatingStars = () => {
     for (let i = 0; i < 5; i++) {
           if (ratingStarInput[i]) {
       if (i <= index) {
-        ratingStarInput[i].src = `/img/fill star.png`;
+        ratingStarInput[i].src = `../img/fill star.png`;
       } else {
-        ratingStarInput[i].src = `/img/no fill star.png`;
+        ratingStarInput[i].src = `../img/no fill star.png`;
       }
           }
         }
@@ -78,9 +78,9 @@ const setData = (data) => {
     if (productNameEle) productNameEle.innerHTML = data.name || "Product name not available";
     if (pageTitle) pageTitle.innerHTML = `Online Store - ${data.name || "Product"}`;
     if (productImageEle) {
-      productImageEle.src = data.images && data.images[0] ? data.images[0] : "/img/no-image.png";
+      productImageEle.src = data.images && data.images[0] ? data.images[0] : "../img/no-image.png";
       productImageEle.onerror = () => {
-        productImageEle.src = "/img/no-image.png";
+        productImageEle.src = "../img/no-image.png";
       };
     }
     if (shortDesEle) shortDesEle.innerHTML = data.shortDes || "No short description available";
@@ -145,7 +145,7 @@ const addToCart = (product, quantity) => {
         id: product.id,
         name: product.name,
         price: product.price,
-        image: product.images && product.images[0] ? product.images[0] : "/img/no-image.png",
+        image: product.images && product.images[0] ? product.images[0] : "../img/no-image.png",
         quantity: quantity
       });
     }
@@ -195,7 +195,7 @@ const showError = (message) => {
       <div style="text-align: center; padding: 50px;">
         <h2>${message}</h2>
         <p>Please try again later or return to homepage</p>
-        <button onclick="location.href='/pages/index.html'" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+        <button onclick="location.href='../pages/index.html'" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
           Go to Homepage
         </button>
       </div>
@@ -251,7 +251,7 @@ const setupCartNavigation = () => {
   const cartIcon = document.getElementById('cart-icon');
   if (cartIcon) {
     cartIcon.addEventListener('click', () => {
-      location.href = '/pages/cart.html';
+      location.href = '../pages/cart.html';
     });
   }
 };
@@ -404,8 +404,8 @@ const renderProducts = () => {
     productsToShow.forEach(product => {
       productsHTML += `
         <div class="product-card">
-          <img src="${product.images && product.images[0] ? product.images[0] : '/img/no-image.png'}" 
-               onclick="location.href='/pages/product.html?id=${product.id}'" 
+          <img src="${product.images && product.images[0] ? product.images[0] : '../img/no-image.png'}" 
+               onclick="location.href='../pages/product-detail.html?id=${product.id}'" 
                class="product-img" 
                alt="${product.name}" />
           <p class="product-name">${product.name}</p>
