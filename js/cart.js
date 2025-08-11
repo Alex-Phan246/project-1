@@ -79,7 +79,7 @@ const loadCart = () => {
         }
         
         renderCart(cart);
-        updateCartCount();
+        updateCartCountInCart();
         
     } catch (error) {
         console.error('Error loading cart:', error);
@@ -220,7 +220,7 @@ window.removeFromCart = (productId) => {
         
         showNotification('Product removed from cart');
         loadCart();
-        updateCartCount();
+        updateCartCountInCart();
     } catch (error) {
         console.error('Error removing product:', error);
     }
@@ -250,7 +250,7 @@ window.proceedToCheckout = () => {
     }
 };
 
-const updateCartCount = () => {
+const updateCartCountInCart = () => {
     const cartCount = document.querySelector('.cart-item-count');
     if (cartCount) {
         const cart = JSON.parse(localStorage.getItem('cart')) || [];

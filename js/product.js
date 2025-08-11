@@ -46,7 +46,7 @@ const checkLoginStatus = () => {
   return user !== null;
 };
 
-const showLoginRequired = () => {
+const showProductLoginRequired = () => {
   const notification = document.createElement('div');
   notification.style.cssText = `
     position: fixed;
@@ -70,7 +70,7 @@ const showLoginRequired = () => {
 const setData = (data) => {
   if (!data) {
     console.error("Product data is invalid.");
-    showError("Product not found");
+    showProductError("Product not found");
     return;
   }
   
@@ -90,7 +90,7 @@ const setData = (data) => {
     setupCartButtons(data);
   } catch (error) {
     console.error("Error displaying product data:", error);
-    showError("Error displaying product");
+    showProductError("Error displaying product");
   }
 };
 
@@ -102,24 +102,24 @@ const setupCartButtons = (product) => {
   if (buyBtn) {
     buyBtn.addEventListener('click', () => {
       if (!checkLoginStatus()) {
-        showLoginRequired();
+        showProductLoginRequired();
         return;
       }
       const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
       addToCart(product, quantity);
-      showNotification('Product added to cart!');
+      showProductNotification('Product added to cart!');
     });
   }
   
   if (cartBtn) {
     cartBtn.addEventListener('click', () => {
       if (!checkLoginStatus()) {
-        showLoginRequired();
+        showProductLoginRequired();
         return;
       }
       const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
       addToCart(product, quantity);
-      showNotification('Product added to cart!');
+      showProductNotification('Product added to cart!');
     });
   }
   
@@ -151,13 +151,13 @@ const addToCart = (product, quantity) => {
     }
     
     localStorage.setItem('cart', JSON.stringify(cart));
-    updateCartCount();
+    updateProductCartCount();
   } catch (error) {
     console.error('Error adding to cart:', error);
   }
 };
 
-const updateCartCount = () => {
+const updateProductCartCount = () => {
   const cartCount = document.querySelector('.cart-item-count');
   if (cartCount) {
     const cart = JSON.parse(localStorage.getItem('cart')) || [];
@@ -166,7 +166,7 @@ const updateCartCount = () => {
   }
 };
 
-const showNotification = (message) => {
+const showProductNotification = (message) => {
   const notification = document.createElement('div');
   notification.style.cssText = `
     position: fixed;
@@ -187,7 +187,7 @@ const showNotification = (message) => {
   }, 3000);
 };
 
-const showError = (message) => {
+const showProductError = (message) => {
   console.error(message);
   const container = document.querySelector(".product-section");
   if (container) {
@@ -210,7 +210,7 @@ const fetchProductData = () => {
 
     if (!productId) {
       console.error("Missing ID parameter in URL");
-      showError("Missing product information");
+      showProductError("Missing product information");
       return;
     }
 
@@ -223,7 +223,7 @@ const fetchProductData = () => {
 
     if (!product) {
       console.error("Product not found with ID:", productId);
-      showError("Product not found");
+      showProductError("Product not found");
       return;
     }
 
@@ -243,11 +243,11 @@ const fetchProductData = () => {
     }
   } catch (error) {
     console.error("Error loading product:", error);
-    showError("Error loading product");
+    showProductError("Error loading product");
   }
 };
 
-const setupCartNavigation = () => {
+const setupProductCartNavigation = () => {
   const cartIcon = document.getElementById('cart-icon');
   if (cartIcon) {
     cartIcon.addEventListener('click', () => {
@@ -304,10 +304,13 @@ const setupEventListeners = () => {
     sortSelect: !!sortSelect
   });
 
+  // Use debounced filter function to prevent excessive calls
+  const debouncedFilter = debounce(filterProducts, 300);
+
   if (categorySelect) {
     categorySelect.addEventListener('change', () => {
       console.log("Category changed:", categorySelect.value);
-      filterProducts();
+      debouncedFilter();
     });
   }
 
@@ -316,14 +319,14 @@ const setupEventListeners = () => {
       const value = e.target.value;
       priceValue.textContent = `$0 - $${parseInt(value).toLocaleString()}`;
       console.log("Price range changed:", value);
-      filterProducts();
+      debouncedFilter();
     });
   }
 
   if (sortSelect) {
     sortSelect.addEventListener('change', () => {
       console.log("Sort changed:", sortSelect.value);
-      filterProducts();
+      debouncedFilter();
     });
   }
 };
@@ -468,14 +471,14 @@ window.changePage = (page) => {
 window.addToCartFromProducts = (productId) => {
   try {
     if (!checkLoginStatus()) {
-      showLoginRequired();
+      showProductLoginRequired();
       return;
     }
     
     const product = allProducts.find(p => p.id === productId);
     if (product) {
       addToCart(product, 1);
-      showNotification('Product added to cart!');
+      showProductNotification('Product added to cart!');
     }
   } catch (error) {
     console.error("Error adding to cart from products:", error);
@@ -547,7 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
     initElements();
     initRatingStars();
-    setupCartNavigation();
+    setupProductCartNavigation();
     
     if (!localStorage.getItem("products")) {
       console.log("No products data, initializing...");
@@ -559,7 +562,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     determinePageMode();
-    updateCartCount();
+    updateProductCartCount();
     
     console.log("Product page initialization complete");
     

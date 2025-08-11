@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 const showLoginRequired = () => {
-    const confirmationContainer = document.querySelector('.confirmation-container');
+    const confirmationContainer = document.querySelector('.order-confirmation-container');
     if (confirmationContainer) {
         confirmationContainer.innerHTML = `
             <div class="error-message">
@@ -41,126 +41,56 @@ const loadOrderDetails = () => {
         const orderId = urlParams.get('orderId');
         
         if (!orderId) {
-            showError('Order information not found');
+            console.log('No order ID in URL, showing default order info');
             return;
         }
         
         const orders = JSON.parse(localStorage.getItem('orders')) || [];
-        const order = orders.find(o => o.orderId === orderId);
+        const order = orders.find(o => o.orderId === orderId || o.id === orderId);
         
-        if (!order) {
-            showError('Order not found');
-            return;
+        if (order) {
+            renderOrderDetails(order);
+        } else {
+            console.log('Order not found, showing default order info');
         }
-        
-        renderOrderDetails(order);
         
     } catch (error) {
         console.error('Error loading order details:', error);
-        showError('Unable to load order information');
+        // Don't show error, just show default info
     }
 };
 
 const renderOrderDetails = (order) => {
     try {
-        const orderDetails = document.getElementById('orderDetails');
-        if (!orderDetails) return;
+        // Update the static order info elements
+        const orderIdElement = document.getElementById('order-id');
+        const orderDateElement = document.getElementById('order-date');
+        const orderTotalElement = document.getElementById('order-total');
+        const shippingAddressElement = document.getElementById('shipping-address');
         
-        const orderDate = new Date(order.orderDate);
-        const formattedDate = orderDate.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+        if (orderIdElement) orderIdElement.textContent = order.orderId || order.id || '#12345';
         
-        const orderInfoHTML = `
-            <div class="order-info">
-                <div class="order-info-item">
-                    <div class="order-info-label">Order ID</div>
-                    <div class="order-info-value">${order.orderId}</div>
-                </div>
-                <div class="order-info-item">
-                    <div class="order-info-label">Order Date</div>
-                    <div class="order-info-value">${formattedDate}</div>
-                </div>
-                <div class="order-info-item">
-                    <div class="order-info-label">Status</div>
-                    <div class="order-info-value">${getStatusText(order.status)}</div>
-                </div>
-                <div class="order-info-item">
-                    <div class="order-info-label">Payment Method</div>
-                    <div class="order-info-value">${getPaymentMethodText(order.paymentMethod)}</div>
-                </div>
-            </div>
-        `;
+        if (orderDateElement) {
+            const orderDate = new Date(order.orderDate || order.date);
+            const formattedDate = orderDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            orderDateElement.textContent = formattedDate;
+        }
         
-        const shippingInfoHTML = `
-            <div class="order-info">
-                <div class="order-info-item">
-                    <div class="order-info-label">Recipient</div>
-                    <div class="order-info-value">${order.fullName}</div>
-                </div>
-                <div class="order-info-item">
-                    <div class="order-info-label">Phone Number</div>
-                    <div class="order-info-value">${order.phone}</div>
-                </div>
-                <div class="order-info-item">
-                    <div class="order-info-label">Email</div>
-                    <div class="order-info-value">${order.email}</div>
-                </div>
-                <div class="order-info-item">
-                    <div class="order-info-label">Shipping Address</div>
-                    <div class="order-info-value">${order.address}</div>
-                </div>
-            </div>
-        `;
+        if (orderTotalElement) {
+            const total = order.total || (order.subtotal + (order.shipping || 0));
+            orderTotalElement.textContent = `$${total.toLocaleString()}`;
+        }
         
-        const orderItemsHTML = order.items.map(item => `
-            <div class="order-item">
-                <img src="${item.image}" alt="${item.name}" class="order-item-image" onerror="this.src='../img/no-image.png'">
-                <div class="order-item-details">
-                    <div class="order-item-name">${item.name}</div>
-                    <div class="order-item-price">$${item.price.toLocaleString()}</div>
-                    <div class="order-item-quantity">Quantity: ${item.quantity}</div>
-                </div>
-            </div>
-        `).join('');
-        
-        const orderSummaryHTML = `
-            <div class="order-summary">
-                <div class="summary-row">
-                    <span>Subtotal:</span>
-                    <span>$${order.subtotal.toLocaleString()}</span>
-                </div>
-                <div class="summary-row">
-                    <span>Shipping:</span>
-                    <span>$${order.shipping.toLocaleString()}</span>
-                </div>
-                <div class="summary-row total">
-                    <span>Total:</span>
-                    <span>$${order.total.toLocaleString()}</span>
-                </div>
-            </div>
-        `;
-        
-        const noteHTML = order.note ? `
-            <div class="order-info-item">
-                <div class="order-info-label">Notes</div>
-                <div class="order-info-value">${order.note}</div>
-            </div>
-        ` : '';
-        
-        orderDetails.innerHTML = `
-            ${orderInfoHTML}
-            ${shippingInfoHTML}
-            ${noteHTML}
-            <div class="order-items">
-                ${orderItemsHTML}
-            </div>
-            ${orderSummaryHTML}
-        `;
+        if (shippingAddressElement) {
+            const address = order.address || (order.shippingAddress ? 
+                `${order.shippingAddress.address}, ${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}` : 
+                '123 Main St, City, State 12345');
+            shippingAddressElement.textContent = address;
+        }
         
     } catch (error) {
         console.error('Error rendering order details:', error);
@@ -191,9 +121,9 @@ const getPaymentMethodText = (method) => {
 };
 
 const showError = (message) => {
-    const orderDetails = document.getElementById('orderDetails');
-    if (orderDetails) {
-        orderDetails.innerHTML = `
+    const confirmationContainer = document.querySelector('.order-confirmation-container');
+    if (confirmationContainer) {
+        confirmationContainer.innerHTML = `
             <div class="error-message">
                 <h2>Error</h2>
                 <p>${message}</p>
