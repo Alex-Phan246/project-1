@@ -22,7 +22,9 @@ export const getProducts = (tag) => {
     const allProducts = JSON.parse(localStorage.getItem("products")) || [];
     let filteredProducts = [];
 
-    if (tag) {
+    if (tag === 'featured') {
+      filteredProducts = allProducts.filter((product) => product.featured === true);
+    } else if (tag) {
       filteredProducts = allProducts.filter(
         (product) => product.tags && product.tags.includes(tag.toLowerCase())
       );
@@ -69,10 +71,10 @@ export const createCards = (data) => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  getProducts("sofa").then((data) =>
+  getProducts('featured').then((data) =>
     createProductCards(
       data,
-      "Sản phẩm bán chạy nhất",
+      "Sản phẩm nổi bật",
       ".best-selling-product-section"
     )
   );

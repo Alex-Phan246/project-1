@@ -67,6 +67,29 @@ const showLoginRequired = () => {
   }, 3000);
 };
 
+const renderThumbnailGallery = (images) => {
+  if (!productImageEle || !images || images.length <= 1) return;
+
+  let gallery = document.querySelector('.image-thumbnails');
+  if (!gallery) {
+    gallery = document.createElement('div');
+    gallery.className = 'image-thumbnails';
+    productImageEle.insertAdjacentElement('afterend', gallery);
+  }
+
+  gallery.innerHTML = images.map((src, idx) => `
+    <img src="${src}" alt="thumbnail ${idx + 1}" class="thumbnail${idx === 0 ? ' active' : ''}" />
+  `).join('');
+
+  [...gallery.querySelectorAll('img')].forEach((imgEl) => {
+    imgEl.addEventListener('click', () => {
+      productImageEle.src = imgEl.src;
+      gallery.querySelectorAll('img').forEach(i => i.classList.remove('active'));
+      imgEl.classList.add('active');
+    });
+  });
+};
+
 const setData = (data) => {
   if (!data) {
     console.error("Product data is invalid.");
@@ -87,6 +110,7 @@ const setData = (data) => {
     if (detailEle) detailEle.innerHTML = data.detail || "No details available";
     if (priceEle) priceEle.innerHTML = data.price ? `$${data.price.toLocaleString()}` : "Contact for price";
     
+    renderThumbnailGallery(data.images || []);
     setupCartButtons(data);
   } catch (error) {
     console.error("Error displaying product data:", error);
@@ -106,7 +130,7 @@ const setupCartButtons = (product) => {
         return;
       }
       const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
-      addToCart(product, quantity);
+      addToCart(product, quantity, true); // overwrite quantity from detail page
       showNotification('Product added to cart!');
     });
   }
@@ -118,7 +142,7 @@ const setupCartButtons = (product) => {
         return;
       }
       const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
-      addToCart(product, quantity);
+      addToCart(product, quantity, true); // overwrite quantity from detail page
       showNotification('Product added to cart!');
     });
   }
@@ -133,13 +157,13 @@ const setupCartButtons = (product) => {
   }
 };
 
-const addToCart = (product, quantity) => {
+const addToCart = (product, quantity, overwrite = false) => {
   try {
     let cart = JSON.parse(localStorage.getItem('cart')) || [];
     const existingItem = cart.find(item => item.id === product.id);
     
     if (existingItem) {
-      existingItem.quantity += quantity;
+      existingItem.quantity = overwrite ? quantity : existingItem.quantity + quantity;
     } else {
       cart.push({
         id: product.id,
@@ -474,7 +498,7 @@ window.addToCartFromProducts = (productId) => {
     
     const product = allProducts.find(p => p.id === productId);
     if (product) {
-      addToCart(product, 1);
+      addToCart(product, 1, false); // increment when adding from list
       showNotification('Product added to cart!');
     }
   } catch (error) {

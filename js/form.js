@@ -80,8 +80,10 @@ const handleSignup = (data) => {
     
     showNotification('Registration successful! Please login.');
     setTimeout(() => {
-      location.href = '/pages/login.html';
-    }, 1500);
+      // Redirect to login page rather than auto-login
+      const currentUrl = encodeURIComponent('/pages/index.html');
+      location.href = `/pages/login.html?redirect=${currentUrl}`;
+    }, 1000);
     
   } catch (error) {
     console.error('Error during signup:', error);

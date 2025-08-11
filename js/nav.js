@@ -35,8 +35,6 @@ const createNavbar = () => {
             </div>
         </div>
     </div>`;
-
-  navbar.innerHTML = navbarHTML;
 };
 
 createNavbar();
@@ -50,7 +48,7 @@ userIcon.addEventListener("click", () =>
 
 let text = userPopupIcon.querySelector("p");
 let actionBtn = userPopupIcon.querySelector("a");
-let user = JSON.parse(sessionStorage.user || null);
+let user = JSON.parse(sessionStorage.getItem('user') || 'null');
 
 if (user != null) {
   text.innerHTML = `Hi, ${user.name}`;
@@ -113,16 +111,14 @@ const setupSearchNavigation = () => {
   if (searchBtn && searchBox) {
     searchBtn.addEventListener("click", () => {
       if (searchBox.value.trim().length > 0) {
-        console.log("Search button clicked, navigating to:", `/pages/product.html?search=${encodeURIComponent(searchBox.value.trim())}`);
-        location.href = `/pages/product.html?search=${encodeURIComponent(searchBox.value.trim())}`;
+        location.href = `/pages/search.html?q=${encodeURIComponent(searchBox.value.trim())}`;
       }
     });
     
     searchBox.addEventListener("keypress", (e) => {
       if (e.key === "Enter") {
         if (searchBox.value.trim().length > 0) {
-          console.log("Search Enter pressed, navigating to:", `/pages/product.html?search=${encodeURIComponent(searchBox.value.trim())}`);
-          location.href = `/pages/product.html?search=${encodeURIComponent(searchBox.value.trim())}`;
+          location.href = `/pages/search.html?q=${encodeURIComponent(searchBox.value.trim())}`;
         }
       }
     });

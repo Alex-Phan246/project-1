@@ -89,10 +89,11 @@ const processSignup = (data) => {
 
     users.push(newUser);
     localStorage.setItem('users', JSON.stringify(users));
-    localStorage.setItem('currentUser', JSON.stringify(newUser));
-    sessionStorage.setItem('user', JSON.stringify(newUser));
 
-    processData({ user: newUser }); 
+    // Do NOT auto-login after signup. Redirect to login page instead.
+    loader.style.display = null;
+    const currentUrl = encodeURIComponent('/pages/index.html');
+    location.replace(`/pages/login.html?redirect=${currentUrl}`);
 };
 
 
