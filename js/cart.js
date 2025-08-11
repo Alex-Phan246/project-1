@@ -32,24 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         loadCart();
         
-        setTimeout(() => {
-            const testButton = document.createElement('button');
-            testButton.textContent = 'Test Checkout';
-            testButton.style.cssText = `
-                position: fixed;
-                top: 10px;
-                right: 10px;
-                background: #ff6b6b;
-                color: white;
-                padding: 10px;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-                z-index: 1000;
-            `;
-            testButton.onclick = window.testCheckoutButton;
-            document.body.appendChild(testButton);
-        }, 2000);
+        // Removed debug test button creation for production
         
     } catch (error) {
         console.error('Error initializing cart page:', error);

@@ -70,24 +70,11 @@ export const createCards = (data) => {
 
 document.addEventListener("DOMContentLoaded", () => {
   // Load featured products instead of just sofa products
-  getProducts().then((data) => {
-    const featuredProducts = data.filter(product => product.featured === true);
-    if (featuredProducts.length > 0) {
-      createProductCards(
-        featuredProducts,
-        "Featured Products",
-        ".best-selling-product-section"
-      );
-    } else {
-      // Fallback to sofa products if no featured products
-      const sofaProducts = data.filter(product => 
-        product.tags && product.tags.includes('sofa')
-      );
-      createProductCards(
-        sofaProducts,
-        "Best Selling Products",
-        ".best-selling-product-section"
-      );
-    }
+  getProducts('sofa').then((data) => {
+    createProductCards(
+      data,
+      "best selling products",
+      ".best-selling-product-section"
+    );
   });
 });

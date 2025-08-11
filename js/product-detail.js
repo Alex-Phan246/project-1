@@ -241,8 +241,9 @@ const addProductToCart = (product, quantity) => {
     const existingItemIndex = cart.findIndex((item) => item.id === product.id);
 
     if (existingItemIndex !== -1) {
-      // Update existing item quantity instead of adding
-      cart[existingItemIndex].quantity = quantity;
+      // Increment existing item quantity rather than replacing it
+      const updatedQuantity = (parseInt(cart[existingItemIndex].quantity) || 0) + (parseInt(quantity) || 1);
+      cart[existingItemIndex].quantity = updatedQuantity;
     } else {
       cart.push({
         id: product.id,
@@ -252,7 +253,7 @@ const addProductToCart = (product, quantity) => {
           product.images && product.images[0]
             ? product.images[0]
             : "../img/no-image.png",
-        quantity: quantity,
+        quantity: parseInt(quantity) || 1,
       });
     }
 
